@@ -34,6 +34,9 @@ It is updated as work progresses so Git history and project decisions remain eas
 12. User asked for this instruction history to be maintained in `progress.md` after each instruction.
     This file was created and will continue to be updated with later instructions and work.
 13. README and progress documentation were updated for the Phase 2 review.
+14. User confirmed that project progress should be maintained with every instruction.
+    `progress.md` was created and this entry records the related Git activity.
+15. Phase 2 documentation was verified and committed; the commit is listed in Git History below.
 
 ## Phase 1 and Phase 2 Work
 
@@ -86,6 +89,7 @@ Per-class held-out F1:
 - `066c191` Readme file for Speech Emotion Detection project
 - `6b3cd0d` Fix speaker-independent model evaluation
 - `5516dac` Document Git and GitHub maintenance
+- `6c3bc91` Document the Phase 2 evaluation
 
 Additional commits will be added here as completed, verified phases are pushed.
 
