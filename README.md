@@ -16,27 +16,13 @@ The model was trained using the RAVDESS (Ryerson Audio-Visual Database of Emotio
 
 The dataset contains speech recordings performed by professional actors expressing different emotions. Each audio sample is labeled with its corresponding emotion, making it suitable for supervised machine learning tasks.
 
-The emotions included in the dataset are:
+This project currently uses four classes: neutral, happy, sad, and angry. RAVDESS emotion codes
+01, 03, 04, and 05 map to those classes. Calm, fearful, disgust, and surprised recordings are not
+currently included.
 
-* Neutral
-* Calm
-* Happy
-* Sad
-* Angry
-* Fearful
-* Disgust
-* Surprised
-
----
-
-Emotions used in code 
-
-"emotion_dict = {
-    '01': 'neutral',
-    '03': 'happy',
-    '04': 'sad',
-    '05': 'angry'
-}"
+Neutral is less represented than the other three classes (96 neutral recordings versus 192 for
+each of happy, sad, and angry). Because the available data is limited and neutral is already
+underrepresented, expanding to additional classes was not performed for the current evaluation.
 
 ---
 
@@ -126,18 +112,51 @@ Emotion Prediction
 
 ## Results
 
-The model was evaluated on a separate test dataset after feature extraction, preprocessing, and training.
+The Phase 2 model was evaluated with a speaker-independent, actor-based split. Actors 01-20
+(560 recordings) were used for training and grouped cross-validation. Actors 21-24 (112 recordings)
+were held out for final testing. No actor appears in both splits.
+
+Hyperparameter tuning used five-fold `StratifiedGroupKFold` and only the training actors. Feature
+selection and scaling are fitted inside the pipeline for each training fold. The held-out test actors
+were used once after model selection.
 
 ### Model Performance
 
-- Model: Support Vector Machine (SVM)
-- Features Used:
-  - MFCC
-  - Delta MFCC
-  - Delta-Delta MFCC
-- Test Accuracy: 72%
+- Model: RBF Support Vector Machine
+- Selected parameters: `C=10`, `gamma=0.001`, `class_weight="balanced"`, `SelectKBest(k=120)`
+- Grouped cross-validation macro F1: 0.6242
+- Held-out accuracy: 0.6250
+- Held-out macro precision: 0.5630
+- Held-out macro recall: 0.5703
+- Held-out macro F1: 0.5563
 
-The results demonstrate that meaningful emotional patterns can be extracted from speech recordings using traditional machine learning techniques. While there is room for improvement, the model was able to classify emotions with reasonable accuracy and provided valuable insights into speech-based emotion recognition.
+Per-class held-out F1 scores:
+
+- Angry: 0.8052
+- Happy: 0.5763
+- Neutral: 0.2308
+- Sad: 0.6129
+
+Confusion matrix, in Angry, Happy, Neutral, Sad order:
+
+```text
+[[31,  1,  0,  0],
+ [11, 17,  1,  3],
+ [ 1,  4,  3,  8],
+ [ 2,  5,  6, 19]]
+```
+
+The saved pipeline is `artifacts/emotion_pipeline.joblib`. Complete measured results are in
+`artifacts/evaluation_results.json`. These results are not claimed as a general RAVDESS
+benchmark and may vary with changes to feature extraction or actor selection.
+
+## Training
+
+Run the speaker-independent training and evaluation workflow from the repository root:
+
+```powershell
+python -m src.models.train
+```
 
 ## What I Learned
 
